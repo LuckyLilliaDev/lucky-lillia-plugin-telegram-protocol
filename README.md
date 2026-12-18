@@ -65,8 +65,8 @@ Telegram 没有的能力（读历史消息、好友列表、机器人所在群�
 其它 Bot API 方法通过 `internal` 调用，方法名与官方文档一致，参数为一个对象：
 
 ```ts
-import { internalOf } from '@luckylillia/plugin-sdk'
-import type {} from '@luckylillia/plugin-telegram-protocol'
+import { internalOf } from '@luckylillia-dev/plugin-sdk'
+import type {} from '@luckylillia-dev/plugin-telegram-protocol'
 
 const tg = internalOf(session.bot, 'telegram')
 await tg?.pinChatMessage({ chat_id: session.guildId, message_id: Number(session.messageId) })

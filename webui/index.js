@@ -19,15 +19,29 @@ const LINKS = [
 
 const ADVANCED_FIELDS = ['endpoint', 'slash', 'mediaMaxSize', 'mediaCacheDays']
 
-const stack = { display: 'grid', gap: 16, minWidth: 0 }
-const sectionStack = { display: 'grid', gap: 14, minWidth: 0 }
-const row = { display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }
-const mutedStyle = { fontSize: 12, lineHeight: 1.6, margin: 0, overflowWrap: 'anywhere' }
-const errorStyle = { fontSize: 12, lineHeight: 1.6, margin: 0, color: 'rgb(239 68 68)', overflowWrap: 'anywhere' }
+const stack = { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16, minWidth: 0 }
+const sectionStack = { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14, minWidth: 0 }
+const cardPadding = 'clamp(14px, 4vw, 24px)'
+const subCardPadding = 'clamp(14px, 4vw, 20px)'
+const accordionHeaderPadding = '12px clamp(12px, 3.5vw, 18px)'
+const accordionBodyPadding = '16px clamp(12px, 3.5vw, 20px)'
+const mutedStyle = { fontSize: 12, lineHeight: 1.6, margin: 0, overflowWrap: 'anywhere', minWidth: 0 }
+const errorStyle = { fontSize: 12, lineHeight: 1.6, margin: 0, color: 'rgb(239 68 68)', overflowWrap: 'anywhere', minWidth: 0 }
+const actionBtnStyle = { whiteSpace: 'nowrap', flexShrink: 0, maxWidth: '100%' }
+const iconBtnStyle = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 8,
+  whiteSpace: 'nowrap',
+  flexShrink: 0,
+  maxWidth: '100%',
+}
 const codeStyle = {
   fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
   fontSize: 12,
   overflowWrap: 'anywhere',
+  minWidth: 0,
 }
 
 const BADGE_STYLE = {
@@ -57,6 +71,8 @@ function pill(label, palette) {
       padding: '3px 10px',
       borderRadius: 9999,
       flexShrink: 0,
+      whiteSpace: 'nowrap',
+      maxWidth: '100%',
       color: palette.color,
       background: palette.background,
     },
@@ -158,24 +174,33 @@ function ProxyStatusBanner({ proxyStatus }) {
   return h('div', {
     className: 'bg-theme-item rounded-xl',
     style: {
+      display: 'grid',
+      gridTemplateColumns: 'minmax(0, 1fr)',
+      gap: 6,
+      padding: '12px 14px',
+      minWidth: 0,
+    },
+  },
+  h('div', {
+    style: {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
-      gap: 12,
-      padding: '12px 14px',
+      gap: '6px 10px',
       flexWrap: 'wrap',
+      minWidth: 0,
     },
   },
-  h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, flex: '1 1 260px', minWidth: 0 } },
-    h('span', { className: 'text-sm font-medium text-theme', style: { flexShrink: 0 } }, '网络代理'),
+  h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', minWidth: 0 } },
+    h('span', { className: 'text-sm font-medium text-theme', style: { whiteSpace: 'nowrap', flexShrink: 0 } }, '网络代理'),
     pill(proxyStatus.badge, proxyStatus.palette),
-    h('span', { className: 'text-theme-secondary', style: mutedStyle }, proxyStatus.text),
   ),
   proxyStatus.action && h('a', {
     href: '#plugins',
     className: 'text-xs text-pink-500 hover:underline',
-    style: { flexShrink: 0, fontWeight: 500 },
-  }, proxyStatus.action))
+    style: { flexShrink: 0, fontWeight: 500, whiteSpace: 'nowrap' },
+  }, proxyStatus.action)),
+  h('p', { className: 'text-theme-secondary', style: mutedStyle }, proxyStatus.text))
 }
 
 function TelegramLogo({ size = 48 }) {
@@ -205,12 +230,12 @@ function TelegramLogo({ size = 48 }) {
 
 function BotStatusCard({ bots }) {
   if (!bots.length) return null
-  return h('div', { className: 'card', style: { padding: 20, display: 'grid', gap: 12 } },
-    h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 } },
+  return h('div', { className: 'card', style: { padding: subCardPadding, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12, minWidth: 0 } },
+    h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' } },
       h('span', { className: 'text-sm font-semibold text-theme' }, '连接状态'),
-      bots.length > 1 && h('span', { className: 'text-theme-muted', style: mutedStyle }, `${bots.length} 个机器人`),
+      bots.length > 1 && h('span', { className: 'text-theme-muted', style: { ...mutedStyle, whiteSpace: 'nowrap' } }, `${bots.length} 个机器人`),
     ),
-    h('div', { style: { display: 'grid', gap: 10 } },
+    h('div', { style: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10, minWidth: 0 } },
       bots.map((bot) => {
         const badge = statusOf(bot.status)
         const displayName = bot.name && bot.name !== bot.selfId ? bot.name : `机器人 ${bot.selfId}`
@@ -231,7 +256,7 @@ function BotStatusCard({ bots }) {
             className: 'text-sm font-medium text-theme',
             style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
           }, displayName),
-          h('div', { className: 'text-xs text-theme-muted', style: { marginTop: 2 } }, `ID: ${bot.selfId}`),
+          h('div', { className: 'text-xs text-theme-muted', style: { marginTop: 2, overflowWrap: 'anywhere', minWidth: 0 } }, `ID: ${bot.selfId}`),
         ),
         pill(badge.label, badge))
       }),
@@ -286,7 +311,7 @@ function TestResultNotice({ result }) {
     role: 'status',
     'aria-live': 'polite',
     className: 'bg-theme-item rounded-xl',
-    style: { padding: '10px 14px', display: 'grid', gap: 4 },
+    style: { padding: '10px 14px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 4, minWidth: 0 },
   },
   h('p', { style: { ...mutedStyle, color: 'rgb(22 163 74)', fontWeight: 500 } },
     `连接成功：${formatBotIdentity(result.data)}`),
@@ -316,22 +341,22 @@ function AdvancedSettings({ proxyStatus, formProps, hasAdvancedError }) {
       alignItems: 'center',
       justifyContent: 'space-between',
       gap: 12,
-      padding: '14px 18px',
+      padding: accordionHeaderPadding,
       background: 'transparent',
       border: 0,
       cursor: 'pointer',
       textAlign: 'left',
     },
   },
-  h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', minWidth: 0 } },
+  h('div', { style: { display: 'flex', alignItems: 'center', gap: '2px 10px', flexWrap: 'wrap', flex: 1, minWidth: 0 } },
     h('span', { className: 'text-sm font-semibold text-theme' }, '高级设置'),
     h('span', { className: 'text-theme-muted', style: mutedStyle }, '网络代理、Bot API 地址、指令菜单与媒体缓存'),
   ),
-  h('span', { className: 'text-theme-muted', style: { display: 'inline-flex', alignItems: 'center' } },
+  h('span', { className: 'text-theme-muted', style: { display: 'inline-flex', alignItems: 'center', flexShrink: 0 } },
     h(Chevron, { open }))),
   open && h('div', {
     className: 'border-t border-theme-divider',
-    style: { padding: '18px 20px', display: 'grid', gap: 20, minWidth: 0 },
+    style: { padding: accordionBodyPadding, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 20, minWidth: 0 },
   },
   h('div', { style: sectionStack },
     h('h5', { className: 'text-xs font-semibold text-theme-secondary', style: { margin: 0 } }, '网络'),
@@ -418,7 +443,7 @@ function TelegramFormBody({ schema, value, onChange, errors, onClearSecret, bots
     ...(onClearSecret ? { onClearSecret } : {}),
   })
 
-  return h('div', { style: { display: 'grid', gap: 18, minWidth: 0 } },
+  return h('div', { style: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 18, minWidth: 0 } },
     h('div', { style: sectionStack },
       h(SchemaForm, formProps(['token', 'protocol'])),
       protocol === 'webhook'
@@ -426,10 +451,10 @@ function TelegramFormBody({ schema, value, onChange, errors, onClearSecret, bots
           h(SchemaForm, formProps(['selfUrl', 'secretToken'])),
           h('div', {
             className: 'bg-theme-item rounded-xl',
-            style: { padding: '10px 14px', display: 'grid', gap: 4 },
+            style: { padding: '10px 14px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 4, minWidth: 0 },
           },
           h('span', { className: 'text-xs text-theme-muted' }, 'Webhook 接收地址'),
-          h('code', { className: 'text-theme', style: codeStyle }, `${webhookBase}/telegram/webhook/${webhookBotId}`)),
+          h('code', { className: 'text-theme', style: { ...codeStyle, display: 'block' } }, `${webhookBase}/telegram/webhook/${webhookBotId}`)),
         )
         : h(SchemaForm, formProps(['pollingTimeout'])),
     ),
@@ -463,25 +488,35 @@ function TelegramSettings() {
 
   return h('div', { style: stack },
     h(BotStatusCard, { bots: telegramBots }),
-    h('form', { className: 'card', style: { padding: 24, display: 'grid', gap: 20 }, onSubmit },
-      h('div', { style: { display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' } },
-        h(TelegramLogo, { size: 48 }),
-        h('div', { style: { flex: '1 1 220px', minWidth: 0 } },
-          h('h3', { className: 'text-lg font-semibold text-theme', style: { margin: 0 } }, 'Telegram'),
-          h('p', { className: 'text-sm text-theme-secondary', style: { margin: '4px 0 0' } },
+    h('form', { className: 'card', style: { padding: cardPadding, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 20, minWidth: 0 }, onSubmit },
+      h('div', {
+        style: {
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          gap: '10px 16px',
+          flexWrap: 'wrap',
+          minWidth: 0,
+        },
+      },
+      h('div', { style: { display: 'flex', alignItems: 'flex-start', gap: 12, flex: '1 1 280px', minWidth: 0 } },
+        h(TelegramLogo, { size: 44 }),
+        h('div', { style: { flex: 1, minWidth: 0 } },
+          h('h3', { className: 'text-lg font-semibold text-theme', style: { margin: 0, overflowWrap: 'anywhere' } }, 'Telegram'),
+          h('p', { className: 'text-sm text-theme-secondary', style: { margin: '4px 0 0', overflowWrap: 'anywhere' } },
             '用 Bot Token 接入 Telegram 机器人，插件和 Satori 客户端可以在私聊、群组、话题和频道里收发消息'),
         ),
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0 } },
-          LINKS.map(link => h('a', {
-            key: link.href,
-            href: link.href,
-            target: '_blank',
-            rel: 'noopener noreferrer',
-            className: 'text-sm text-pink-500 hover:underline',
-            style: { display: 'inline-flex', alignItems: 'center', gap: 4 },
-          }, link.label)),
-        ),
       ),
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px 14px', flexWrap: 'wrap', maxWidth: '100%', paddingTop: 2 } },
+        LINKS.map(link => h('a', {
+          key: link.href,
+          href: link.href,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          className: 'text-sm text-pink-500 hover:underline',
+          style: { display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' },
+        }, link.label)),
+      )),
       config.error
         ? h('p', { role: 'alert', style: errorStyle }, `加载配置失败：${config.error}`)
         : !config.value
@@ -499,7 +534,7 @@ function TelegramSettings() {
       h(TestResultNotice, { result: test.result }),
       config.errors?.[''] && h('p', { role: 'alert', style: errorStyle }, config.errors['']),
       config.value && !config.error && h('div', {
-        style: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12, flexWrap: 'wrap' },
+        style: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap' },
       },
       h('button', {
         type: 'button',
@@ -509,7 +544,7 @@ function TelegramSettings() {
           ? '用当前表单配置测试连通性（自动跟随全局「代理」插件），无需先保存'
           : '启用并加载本插件后可测试连接',
         className: 'btn-glass',
-        style: { display: 'inline-flex', alignItems: 'center', gap: 8 },
+        style: iconBtnStyle,
       },
       h(Icon, { name: 'send', size: 16 }),
       test.testing ? '正在测试连接…' : '测试连接'),
@@ -517,6 +552,7 @@ function TelegramSettings() {
         type: 'submit',
         disabled: config.saving,
         className: 'btn-primary',
+        style: actionBtnStyle,
       }, config.saving ? '保存中…' : '保存设置')),
     ),
   )
