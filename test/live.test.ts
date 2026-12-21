@@ -30,7 +30,7 @@ describe.skipIf(!live)('the real Bot API', () => {
   afterEach(() => app.dispose())
 
   it('answers a wrong token with 401, which fails the entry', async () => {
-    const api = new TelegramApi(app.ctx.http, { token: FAKE, endpoint: 'https://api.telegram.org' })
+    const api = new TelegramApi(app.ctx.std.http, { token: FAKE, endpoint: 'https://api.telegram.org' })
     const error = await api.call('getMe').catch(e => e)
     expect(error).toBeInstanceOf(TelegramError)
     expect(error).toMatchObject({ code: 401 })

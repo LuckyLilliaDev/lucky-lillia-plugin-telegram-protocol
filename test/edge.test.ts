@@ -75,7 +75,7 @@ describe('the API client', () => {
       if (tries++ === 0) throw { code: 429, description: 'Too Many Requests: retry after 1', retryAfter: 1 }
       return { message_id: 1 }
     }
-    const client = new TelegramApi(app.ctx.http, { token: TOKEN, endpoint: api.endpoint })
+    const client = new TelegramApi(app.ctx.std.http, { token: TOKEN, endpoint: api.endpoint })
     const started = Date.now()
     expect(await client.call('sendMessage', { chat_id: 1, text: 'x' })).toEqual({ message_id: 1 })
     expect(tries).toBe(2)
@@ -84,14 +84,14 @@ describe('the API client', () => {
 
   it('reports Telegram\'s errors with their code and description', async () => {
     api.handlers.sendMessage = () => { throw { code: 400, description: 'Bad Request: chat not found' } }
-    const client = new TelegramApi(app.ctx.http, { token: TOKEN, endpoint: api.endpoint })
+    const client = new TelegramApi(app.ctx.std.http, { token: TOKEN, endpoint: api.endpoint })
     const error = await client.call('sendMessage', {}).catch(e => e)
     expect(error).toBeInstanceOf(TelegramError)
     expect(error).toMatchObject({ code: 400, description: 'Bad Request: chat not found' })
   })
 
   it('keeps the token out of errors when the server cannot be reached', async () => {
-    const client = new TelegramApi(app.ctx.http, { token: TOKEN, endpoint: 'http://127.0.0.1:1' })
+    const client = new TelegramApi(app.ctx.std.http, { token: TOKEN, endpoint: 'http://127.0.0.1:1' })
     const error = await client.call('getMe').catch(e => e) as Error
     expect(error).toBeInstanceOf(Error)
     expect(error.message).not.toContain(TOKEN)

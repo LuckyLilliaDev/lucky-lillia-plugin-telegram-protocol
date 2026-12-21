@@ -3,7 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { h } from '@luckylillia-dev/plugin-sdk'
 import type { Http, NeutralResource } from '@luckylillia-dev/plugin-sdk'
-import { TelegramApi, TelegramError } from './api.js'
+import { fetchHttpFile, TelegramApi, TelegramError } from './api.js'
 import type { CommandButtons } from './buttons.js'
 import { decodeMessage, type DecodeContext } from './decode.js'
 import { parseChannel } from './ids.js'
@@ -334,7 +334,7 @@ export class MessageEncoder {
     if (!src) throw new Error(`${element.type} 元素缺少 src`)
     if (src.startsWith('base64://')) return named(new Blob([Buffer.from(src.slice(9), 'base64')]), name || 'file')
     if (/^(https?|data):/i.test(src)) {
-      const file = await this.host.http.file(src)
+      const file = await fetchHttpFile(this.host.http, src)
       return named(new Blob([file.data], { type: file.type }), name || file.filename || 'file')
     }
     const local = src.startsWith('file:') ? fileURLToPath(src) : src

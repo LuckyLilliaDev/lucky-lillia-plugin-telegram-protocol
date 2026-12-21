@@ -1,5 +1,32 @@
-import type { Http, HttpFile } from '@luckylillia-dev/plugin-sdk'
+import type { Http } from '@luckylillia-dev/plugin-sdk'
 import type { File } from './types.js'
+
+export interface HttpFile {
+  data: ArrayBuffer
+  type: string
+  filename: string
+}
+
+export async function fetchHttpFile(http: Http, url: string, signal?: AbortSignal): Promise<HttpFile> {
+  const response = await http(url, { method: 'GET', signal })
+  if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`.trim())
+  const type = response.headers.get('content-type')?.split(';')[0]?.trim() || 'application/octet-stream'
+  let filename = ''
+  const cd = response.headers.get('content-disposition')
+  if (cd) {
+    const utf8 = /filename\*\s*=\s*UTF-8''([^;\s]+)/i.exec(cd)
+    const plain = /filename\s*=\s*"?([^";\r\n]+)"?/i.exec(cd)
+    filename = utf8 ? decodeURIComponent(utf8[1]) : (plain?.[1]?.trim() ?? '')
+  }
+  if (!filename && !url.startsWith('data:')) {
+    try {
+      const seg = new URL(url).pathname.split('/').pop() ?? ''
+      filename = decodeURIComponent(seg)
+    } catch {}
+  }
+  const data = await response.arrayBuffer()
+  return { data, type, filename }
+}
 
 /** What the Bot API answered with `ok: false` */
 export class TelegramError extends Error {
@@ -54,16 +81,25 @@ export class TelegramApi {
   }
 
   private async once<T>(method: string, data: Record<string, unknown> | FormData | undefined, signal?: AbortSignal): Promise<T> {
-    const init: RequestInit = { method: 'POST', signal }
+    let headers: Record<string, string>
+    let payload: ArrayBuffer | string
     if (data instanceof FormData) {
-      init.body = data
+      const encoded = new Response(data)
+      const ct = encoded.headers.get('content-type')
+      headers = ct ? { 'content-type': ct } : {}
+      payload = await encoded.arrayBuffer()
     } else {
-      init.headers = { 'content-type': 'application/json' }
-      init.body = JSON.stringify(withoutUndefined(data ?? {}))
+      headers = { 'content-type': 'application/json' }
+      payload = JSON.stringify(withoutUndefined(data ?? {}))
     }
     let response: Response
     try {
-      response = await this.http.fetch(this.base + method, init)
+      response = await this.http(this.base + method, {
+        method: 'POST',
+        headers,
+        data: payload,
+        signal,
+      })
     } catch (e) {
       throw this.redact(e)
     }
@@ -82,7 +118,7 @@ export class TelegramApi {
     const file = await this.call<File>('getFile', { file_id: fileId }, signal)
     if (!file.file_path) throw new TelegramError('getFile', 400, '文件不可下载')
     try {
-      const data = await this.http.file(this.fileBase + file.file_path, { signal })
+      const data = await fetchHttpFile(this.http, this.fileBase + file.file_path, signal)
       return { ...data, path: file.file_path }
     } catch (e) {
       throw this.redact(e)

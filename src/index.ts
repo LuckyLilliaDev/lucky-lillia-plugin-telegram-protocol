@@ -11,7 +11,7 @@ export { TelegramBot, TelegramError, type TelegramInternal }
 export type * as Telegram from './types.js'
 
 export const name = 'telegram'
-export const inject = ['bots', 'http', 'webuiServer']
+export const inject = ['bots', 'std:http', 'webuiServer']
 
 declare module '@luckylillia-dev/plugin-sdk' {
   interface PlatformInternals {
@@ -37,7 +37,7 @@ export async function apply(ctx: Context, config: Config) {
   if (!TOKEN_PATTERN.test(token)) throw new Error('Bot Token 格式不对，应形如 123456789:AAxxxx（从 @BotFather 获得）')
 
   // Automatically uses the builtin「代理」plugin when enabled
-  const http = ctx.http.extend({ timeout: HTTP_TIMEOUT })
+  const http = ctx.std.http.extend({ timeout: HTTP_TIMEOUT })
   const api = new TelegramApi(http, { token, endpoint: config.endpoint.trim() || DEFAULT_ENDPOINT })
   const sid = `telegram:${token.split(':')[0]}`
   const media = config.mediaMaxSize > 0
